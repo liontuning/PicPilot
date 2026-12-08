@@ -19,4 +19,4 @@ Unter **Releases** die passende Datei laden:
 ## Updates ausrollen
 1. Änderung in `app/` machen, `app/version.json` → `version` hochzählen, `notes` ausfüllen, neue Dateien in `files` eintragen.
 2. `CHANGELOG.md` ergänzen, auf `main` pushen → alle Apps zeigen „Update bereit“.
-3. Nur bei Änderungen an `shell/`: `package.json`-Version erhöhen und Tag `vX.Y.Z` pushen → GitHub Actions baut neue Installer unter Releases.
+3. Nur bei Änderungen an `shell/`: `package.json`-Version erhöhen und auf GitHub ein Release `vX.Y.Z` veröffentlichen → GitHub Actions baut neue Installer und hängt sie an das Release.
