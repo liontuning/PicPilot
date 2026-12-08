@@ -1,5 +1,13 @@
 # Änderungen
 
+## 1.2.0 – 2026-12-08 (Oberflächen-Update)
+- Aufgeräumt: oben nur noch Kategorie, Fortschritt und die zwei Ansichten „Prüfen“ und „Übersicht“ (Taste L).
+- Prüfen: KITT-Suchfeld wandert ins KITT-Fenster, Filterleiste und Zusatzknöpfe entfernt; aktive Auswahl wird als gelbes Schild angezeigt (✕ hebt sie auf).
+- Übersicht ersetzt die Ergebnisliste: eine Tabelle aller Produkte mit Filtern (Bewertung, KITT-Bilder ✓, Typ, Suche) und Vorschau rechts (Shop-Bilder, geladene KITT-Bilder, Speicherort, Bewertung ändern, Notiz).
+- Export, Fortschritt sichern/laden, KITT-Adresse, KITT-Ordner und Zurücksetzen gesammelt unter „Export & Mehr“.
+- KITT-Downloads merken sich jetzt den Speicherort. „Ordner öffnen“ erscheint ab Installer 1.0.1.
+
+
 ## Installer 1.0.1 – 2026-12-08
 - Mac: App wird ad-hoc signiert, damit macOS sie nicht mehr als „beschädigt“ meldet.
 

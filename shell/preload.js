@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('lt',{
   restart:()=>ipcRenderer.invoke('lt:restart'),
   openExternal:u=>ipcRenderer.invoke('lt:openExternal',u),
   chooseFolder:()=>ipcRenderer.invoke('lt:chooseFolder'),
+  openPath:p=>ipcRenderer.invoke('lt:openPath',p),
   kittDownload:o=>ipcRenderer.invoke('lt:kittDownload',o),
   onUpdate:cb=>ipcRenderer.on('lt:update',(_,i)=>cb(i))
 });

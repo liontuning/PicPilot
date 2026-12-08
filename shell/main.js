@@ -58,6 +58,12 @@ ipcMain.handle('lt:info',()=>({version:ver(appDir()),shell:app.getVersion(),fold
 ipcMain.handle('lt:restart',()=>{app.relaunch();app.exit(0)});
 ipcMain.handle('lt:openExternal',(_,u)=>{if(/^https?:\/\//.test(u))shell.openExternal(u)});
 ipcMain.handle('lt:chooseFolder',async()=>chooseFolder());
+ipcMain.handle('lt:openPath',async(_,p)=>{
+  const base=cfg().kittDir;if(!base||!p)return {msg:'Kein Ordner bekannt.'};
+  const r=path.resolve(p);if(r!==path.resolve(base)&&!r.startsWith(path.resolve(base)+path.sep))return {msg:'Ordner liegt nicht im KITT-Bilder-Ordner.'};
+  if(!fs.existsSync(r))return {msg:'Ordner nicht gefunden – wurde er verschoben?'};
+  const e=await shell.openPath(r);return e?{msg:e}:{};
+});
 async function chooseFolder(){
   const r=await dialog.showOpenDialog(win,{title:'Ordner für KITT-Bilder wählen',buttonLabel:'Diesen Ordner nehmen',
     defaultPath:cfg().kittDir||app.getPath('documents'),properties:['openDirectory','createDirectory']});

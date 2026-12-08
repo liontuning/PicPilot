@@ -1,7 +1,7 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "date": "2026-12-08",
- "notes": "Neu: Bildherkunft – Liste aller Produkte mit KITT- oder KI-Bildern (Ergebnisliste, als CSV)",
+ "notes": "Neu aufgeräumt: Ansichten „Prüfen“ und „Übersicht“ (Liste mit Filtern und Vorschau inkl. KITT-Bildern und Speicherort)",
  "files": [
   "index.html",
   "boot.js",
