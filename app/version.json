@@ -1,7 +1,7 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "date": "2026-12-08",
- "notes": "Neu aufgeräumt: Ansichten „Prüfen“ und „Übersicht“ (Liste mit Filtern und Vorschau inkl. KITT-Bildern und Speicherort)",
+ "notes": "Übersicht: festes Layout ohne Verrutschen, Bewertung per erneutem Klick entfernen",
  "files": [
   "index.html",
   "boot.js",

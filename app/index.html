@@ -140,8 +140,31 @@ td.n{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis;wh
 #kset{position:fixed;inset:0;background:#000b;z-index:40;display:flex;align-items:center;justify-content:center}
 #kset .hbox{background:var(--panel);padding:18px 22px;width:560px}
 #kset input{width:100%;margin:8px 0 12px}
-@media (max-width:1250px){#prog .pb{display:none}#pv{width:360px}}
-@media (max-width:1000px){#actions{grid-template-columns:1fr 1fr}#pv{width:300px}}
+@media (max-width:1250px){#prog .pb{display:none}}
+@media (max-width:1000px){#actions{grid-template-columns:1fr 1fr}}
+/* Stabiles Layout (1.2.1) */
+button,select,#q,#kq{height:32px;line-height:18px}
+#ubar{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex-wrap:nowrap;padding:10px 16px}
+.ur{display:flex;gap:10px;align-items:center;min-width:0}
+.ur>*{flex:none}
+.ur>.spacer{flex:1}
+#q{flex:none;width:300px}
+#sf button span{display:inline-block;min-width:4ch;text-align:left;margin-left:2px}
+#ucount{font-size:13px;font-variant-numeric:tabular-nums;min-width:110px;text-align:right}
+#tbl{overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable}
+table{table-layout:fixed}
+th,td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td{height:38px}
+td.t{width:auto;max-width:none}
+td.n{max-width:none}
+tbody tr.sel{background:#fff7b0;box-shadow:inset 3px 0 0 var(--black)}
+#pv{flex:0 0 420px;width:420px;overflow-y:scroll;overflow-x:hidden;scrollbar-gutter:stable;min-width:0}
+#pv h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:39px}
+#pv .thumbs img,#pv .thumbs .miss{min-width:0}
+#info{min-height:53px}
+#state{min-width:150px;justify-content:flex-end}
+#meta{flex:none}
+@media (max-width:1400px){#pv{flex-basis:380px;width:380px}#tbl col:nth-child(7),#tbl th:nth-child(7),#tbl td:nth-child(7){display:none}#tbl col:nth-child(4){width:64px}}
 </style>
 </head>
 <body>
@@ -217,11 +240,9 @@ td.n{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis;wh
 <!-- ===== Übersicht ===== -->
 <div id="vU" hidden>
   <div id="ubar">
+   <div class="ur">
     <div id="sf"></div>
-    <div class="chips" id="kinds"></div>
-    <input id="q" type="search" placeholder="Suche: Art.-Nr. oder Titel" autocomplete="off">
     <span class="spacer"></span>
-    <button id="btnGo" class="pri" title="Diese Auswahl Produkt für Produkt prüfen">Auswahl prüfen ›</button>
     <div class="menu"><button id="btnMenu">Export &amp; Mehr ▾</button>
       <div class="dd" id="dd" hidden>
         <button data-m="csvH">Bildherkunft KI &amp; KITT (CSV)</button>
@@ -236,10 +257,18 @@ td.n{color:var(--mute);max-width:220px;overflow:hidden;text-overflow:ellipsis;wh
         <button data-m="reset" class="danger">Alle Bewertungen löschen …</button>
       </div>
     </div>
+   </div>
+   <div class="ur">
+    <div class="chips" id="kinds"></div>
+    <input id="q" type="search" placeholder="Suche: Art.-Nr. oder Titel" autocomplete="off">
+    <span class="spacer"></span>
+    <span id="ucount" class="mute"></span>
+    <button id="btnGo" class="pri" title="Diese Auswahl Produkt für Produkt prüfen">Auswahl prüfen ›</button>
+   </div>
     <input type="file" id="file" accept=".json" hidden>
   </div>
   <div id="ubody">
-    <div id="tbl"><table><thead><tr><th>Bewertung</th><th>Art.-Nr.</th><th>Titel</th><th>Typ</th><th>KITT-Bilder</th><th>Datum</th><th>Notiz</th></tr></thead><tbody id="tb"></tbody></table><div id="empty" hidden>Keine Produkte in dieser Auswahl.</div></div>
+    <div id="tbl"><table><colgroup><col style="width:128px"><col style="width:84px"><col><col style="width:72px"><col style="width:104px"><col style="width:100px"><col style="width:170px"></colgroup><thead><tr><th>Bewertung</th><th>Art.-Nr.</th><th>Titel</th><th>Typ</th><th>KITT-Bilder</th><th>Datum</th><th>Notiz</th></tr></thead><tbody id="tb"></tbody></table><div id="empty" hidden>Keine Produkte in dieser Auswahl.</div></div>
     <div id="pv"><div class="ph">Produkt in der Liste anklicken – hier erscheint die Vorschau.</div></div>
   </div>
 </div>
@@ -368,6 +397,7 @@ function show(){
   });
   warm();
 }
+function unrate(x){var m=mk(x);delete m.s;delete m.at;delete m.f;setM(x,m);save();toast('Bewertung entfernt – wieder offen')}
 function rate(x,v){var m=mk(x);if(m.s!==v)m.at=new Date().toISOString();m.s=v;if(v==='perfekt')delete m.f;setM(x,m);save()}
 function mark(v){
   var x=list[cur];if(!x)return;
@@ -384,7 +414,7 @@ function nextOpen(){if(!list.length)return;for(var i=1;i<=list.length;i++){var j
 function zoom(src){$('zoom').firstElementChild.src=src;$('zoom').style.display='flex'}
 var tt;function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(function(){e.style.display='none'},2600)}
 function setFocus(on){document.body.classList.toggle('focus',on);try{localStorage.setItem(KEY+'-focus',on?'1':'')}catch(_){}if(view==='P')show()}
-$('actions').onclick=function(e){var b=e.target.closest('[data-s]');if(b)mark(b.dataset.s)};
+$('actions').onclick=function(e){var b=e.target.closest('[data-s]');if(!b)return;var x=list[cur];if(x&&st(x)===b.dataset.s){unrate(x);show()}else mark(b.dataset.s)};
 $('btnPrev').onclick=function(){go(-1)};$('btnSkip').onclick=function(){go(1)};$('btnOpen').onclick=nextOpen;
 $('fchip').onclick=function(e){if(e.target.tagName==='BUTTON'){var id=list[cur]&&list[cur].id;resetFilter();build(id);show()}};
 $('zoom').onclick=function(){$('zoom').style.display='none'};
@@ -431,6 +461,8 @@ function sfRender(){
 }
 function uRender(){
   build(sel);sfRender();prog();
+  if(!sel||!list.some(function(x){return x.id===sel}))sel=list[0]?list[0].id:null;
+  $('ucount').textContent=list.length+(list.length===1?' Produkt':' Produkte');
   var html=list.map(function(x){var v=st(x),m=mk(x);
     return '<tr data-id="'+esc(x.id)+'"'+(x.id===sel?' class="sel"':'')+'><td class="s">'+(v==='open'?'<span class="mute">offen</span>':'<i class="dot" style="background:'+SI[v].bg+'"></i>'+esc(SI[v].short))+'</td><td class="a">'+esc(x.a)+'</td><td class="t" title="'+esc(x.t)+'">'+esc(x.t)+'</td><td class="mute">'+esc(KN[x.k]||x.k)+'</td><td class="k">'+(m.kitt?'<span class="kb">✓ '+m.kitt+'</span>':'')+'</td><td class="d">'+fmtD(m.kittAt||m.at)+'</td><td class="n" title="'+esc(m.n)+'">'+esc(m.n)+'</td></tr>'}).join('');
   $('tb').innerHTML=html;$('empty').hidden=list.length>0;
@@ -442,7 +474,7 @@ function pvRender(){
   if(!x){p.innerHTML='<div class="ph">Produkt in der Liste anklicken – hier erscheint die Vorschau.</div>';return}
   var m=mk(x),v=st(x),h='';
   h+='<h3>'+esc(x.t)+'</h3><div class="mute">Art.-Nr. <b style="color:#111">'+esc(x.a)+'</b> · '+esc(x.p)+' · '+esc(KN[x.k]||x.k)+' · <a target="_blank" rel="noopener" href="'+url(x.u)+'">im Shop ↗</a></div>';
-  h+='<h4>Bewertung</h4><div class="rate">'+STAT.map(function(s){return '<button data-r="'+s.id+'" class="'+(v===s.id?'cur':'')+'"><kbd>'+s.key+'</kbd><i class="dot" style="background:'+s.bg+'"></i>'+esc(s.short)+'</button>'}).join('')+'</div>';
+  h+='<h4>Bewertung</h4><div class="rate">'+STAT.map(function(s){return '<button data-r="'+s.id+'" class="'+(v===s.id?'cur':'')+'" title="'+(v===s.id?'Nochmal klicken: Bewertung entfernen':esc(s.label))+'"><kbd>'+s.key+'</kbd><i class="dot" style="background:'+s.bg+'"></i>'+esc(s.short)+'</button>'}).join('')+'</div>';
   if(m.at)h+='<div class="mute" style="font-size:12px;margin-top:4px">bewertet am '+fmtD(m.at)+'</div>';
   h+='<h4>Shop-Bilder ('+x.g.length+')</h4><div class="thumbs">'+x.g.map(function(g,i){return '<img src="'+url(g)+'" referrerpolicy="no-referrer" data-z="'+esc(url(g))+'" alt="'+(i+1)+'"'+((m.f||[]).indexOf(i)>=0?' style="outline:3px solid #d92d20;outline-offset:-3px"':'')+'>'}).join('')+'</div>';
   h+='<h4>KITT-Bilder</h4>';
@@ -468,7 +500,7 @@ $('q').oninput=function(){F.q=this.value.trim();uRender()};
 $('pv').addEventListener('click',function(e){
   var x=sel&&byId[sel];if(!x)return;
   var z=e.target.closest('[data-z]');if(z){zoom(z.dataset.z);return}
-  var r=e.target.closest('[data-r]');if(r){rate(x,r.dataset.r);uRender();return}
+  var r=e.target.closest('[data-r]');if(r){if(st(x)===r.dataset.r)unrate(x);else rate(x,r.dataset.r);uRender();return}
   var a=e.target.closest('[data-a]');if(!a)return;var m=mk(x);
   if(a.dataset.a==='check')openCheck(x.id);
   else if(a.dataset.a==='open')lt.openPath(m.kittDir).then(function(r){if(r&&r.msg)toast(r.msg)});

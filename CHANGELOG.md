@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.2.1 – 2026-12-08 (Oberflächen-Update)
+- Übersicht mit festem Layout: feste Spaltenbreiten, feste Vorschau-Breite, Filterleiste in zwei festen Zeilen – nichts verrutscht mehr beim Klicken oder Filtern.
+- Erneuter Klick auf die gewählte Bewertung entfernt sie wieder (Produkt ist dann wieder „offen“) – in der Vorschau und beim Prüfen.
+- Gewählte Zeile mit schwarzem Rand links, Anzahl der Produkte in der Auswahl sichtbar.
+
+
 ## 1.2.0 – 2026-12-08 (Oberflächen-Update)
 - Aufgeräumt: oben nur noch Kategorie, Fortschritt und die zwei Ansichten „Prüfen“ und „Übersicht“ (Taste L).
 - Prüfen: KITT-Suchfeld wandert ins KITT-Fenster, Filterleiste und Zusatzknöpfe entfernt; aktive Auswahl wird als gelbes Schild angezeigt (✕ hebt sie auf).
