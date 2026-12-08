@@ -117,6 +117,8 @@ body.dragging webview{pointer-events:none}
 .catsel{font-size:13px;font-weight:700;background:#222;color:#fff;border:1px solid #ffffff44;padding:4px 8px;margin-left:12px;cursor:pointer}
 .catsel option{color:#111;background:#fff}
 #upd{background:#ffd400;color:#111;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer;margin-right:8px}
+.kbadge{background:#111;color:#ffd400;font-size:11px;font-weight:700;padding:2px 6px;margin-left:6px;letter-spacing:.04em}
+.col.herk{grid-column:1/-1;border-top:3px solid #ffd400}
 </style>
 </head>
 <body>
@@ -302,6 +304,7 @@ function show(){
   $('meta').innerHTML='Art.-Nr. <b>'+esc(x.a)+'</b> · '+esc(x.p)+' · '+x.g.length+' Bild'+(x.g.length===1?'':'er')+' · <a target="_blank" rel="noopener" href="'+url(x.u)+'">im Shop öffnen</a>';
   var s=$('state');s.innerHTML=v==='open'?'<span style="color:var(--mute);font-weight:400">offen</span>':'<i class="dot" style="background:'+SI[v].bg+'"></i>'+esc(SI[v].label);
   if(v!=='open')$('actions').querySelector('[data-s="'+v+'"]').classList.add('cur');
+  if(m.kitt)s.innerHTML+=' <span class="kbadge" title="KITT-Bilder geladen am '+esc(fmtD(m.kittAt))+'">KITT-Bilder ✓</span>';
   $('note').value=m.n||'';$('kq').value=query(x.t);if($('kpanel').classList.contains('on')&&$('kq').value!==lastQ){lastQ=$('kq').value;$('kframe').src=kUrl()}
   var cols=layout(x.g.length),rows=Math.ceil(x.g.length/cols);
   stage.style.gridTemplateColumns='repeat('+cols+',1fr)';stage.style.gridTemplateRows='repeat('+rows+',1fr)';
@@ -327,7 +330,7 @@ function counts(){
 /* ---------- Aktionen ---------- */
 function mark(v){
   var x=list[cur];if(!x)return;
-  var m=marks[x.id]||{};m.s=v;var n=$('note').value.trim();if(n)m.n=n;else delete m.n;
+  var m=marks[x.id]||{};if(m.s!==v)m.at=new Date().toISOString();m.s=v;var n=$('note').value.trim();if(n)m.n=n;else delete m.n;
   if(v==='perfekt')delete m.f;
   marks[x.id]=m;
   var mode=$('status').value;
@@ -405,7 +408,7 @@ function kDownload(){
   var wv=$('kframe');$('kn').textContent='Lade Bilder für '+x.a+' …';
   lt.kittDownload({art:x.a,wcId:wv.getWebContentsId()}).then(function(r){
     if(r.ok){$('kn').textContent='✓ '+r.count+' Bilder gespeichert: '+r.dir;toast(r.count+' KITT-Bilder für '+x.a+' gespeichert');
-      var m=marks[x.id]||{};m.kitt=r.count;marks[x.id]=m;save();}
+      var m=marks[x.id]||{};m.kitt=r.count;m.kittAt=new Date().toISOString();try{m.kittSrc=wv.getURL()}catch(_){}marks[x.id]=m;save();show();}
     else{$('kn').textContent=r.msg;toast(r.msg)}
   },function(e){$('kn').textContent='Fehler: '+e.message;toast('Fehler: '+e.message)});
 }
@@ -426,12 +429,29 @@ $('btnHelp').onclick=function(){setHelp(true)};
   d.addEventListener('dblclick',function(){var p=$('kpanel');p.classList.remove('wide');p.style.width='50%';$('kWide').textContent='Größer';try{localStorage.setItem(KEY+'-kw','')}catch(_){}relayout()});
 })();
 
+/* ---------- Bildherkunft (KI / KITT) ---------- */
+function fmtD(iso){if(!iso)return '';var d=new Date(iso);return isNaN(d)?'':('0'+d.getDate()).slice(-2)+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+d.getFullYear()}
+function herkunft(x){var m=marks[x.id]||{},h=[];
+  if(m.kitt)h.push({art:'KITT-Bilder',info:m.kitt+' Bilder',d:m.kittAt,src:m.kittSrc||''});
+  if(m.s==='ki_teil')h.push({art:'KI: einzelne Bilder',info:(m.f&&m.f.length?'Bild '+m.f.map(function(i){return i+1}).join(', '):''),d:m.at,src:''});
+  if(m.s==='ki_voll')h.push({art:'KI: komplett bearbeiten',info:'',d:m.at,src:''});
+  return h}
+function hRows(){return ALL.filter(function(x){return herkunft(x).length})}
+function fillHerkunft(){var r=hRows();$('n_herkunft').textContent='('+r.length+')';
+  $('t_herkunft').innerHTML=r.length?r.map(function(x){return '<tr><td class="a">'+esc(x.a)+'</td><td class="t"><a target="_blank" rel="noopener" href="'+url(x.u)+'">'+esc(x.t)+'</a></td><td class="nt">'+herkunft(x).map(function(h){return esc(h.art)+(h.info?' ('+esc(h.info)+')':'')+(h.d?' · '+fmtD(h.d):'')}).join('<br>')+'</td><td class="j"><button data-jump="'+esc(x.id)+'">ansehen</button></td></tr>'}).join(''):'<tr><td class="nt">Noch keine KI- oder KITT-Bilder.</td></tr>'}
+$('resBody').insertAdjacentHTML('beforeend','<div class="col herk"><h2><span>Bildherkunft: KI &amp; KITT</span> <span class="cnt" id="n_herkunft"></span><span class="spacer"></span><button id="btnHcsv">Liste als CSV</button><button data-copy="herkunft">Art.-Nr. kopieren</button></h2><table id="t_herkunft"></table></div>');
+$('btnHcsv').onclick=function(){
+  var out=[['Art.-Nr.','Titel','Bildherkunft','Details','Datum','KITT-Quelle','Produkt-URL'].map(csvCell).join(';')];
+  hRows().forEach(function(x){herkunft(x).forEach(function(h){out.push([x.a,x.t,h.art,h.info,fmtD(h.d),h.src,url(x.u)].map(csvCell).join(';'))})});
+  dl('picpilot-bildherkunft-'+CAT.id+'.csv','\ufeff'+out.join('\r\n'),'text/csv;charset=utf-8');
+};
+
 /* ---------- Ergebnisliste ---------- */
 function rows(v){return ALL.filter(function(x){return st(x)===v})}
 function openRes(){
   var done=0,parts=[];
   STAT.forEach(function(s){var r=rows(s.id);done+=r.length;$('n_'+s.id).textContent='('+r.length+')';fill($('t_'+s.id),r);parts.push(r.length+' '+s.short)});
-  $('resSum').textContent=parts.join(' · ')+' · '+(ALL.length-done)+' offen (von '+ALL.length+')';
+  $('resSum').textContent=parts.join(' · ')+' · '+(ALL.length-done)+' offen (von '+ALL.length+') · '+ALL.filter(function(x){return (marks[x.id]||{}).kitt}).length+' mit KITT-Bildern';fillHerkunft();
   $('results').style.display='flex';
 }
 function fill(t,arr){
@@ -448,7 +468,7 @@ $('results').addEventListener('click',function(e){
   var j=e.target.closest('[data-jump]');
   if(j){$('status').value='all';$('search').value='';var x=byId[j.dataset.jump];if(!kinds[x.k]){kinds[x.k]=1;document.querySelector('.chip[data-k="'+x.k+'"]').classList.add('on')}$('results').style.display='none';build(x.id);return}
   var c=e.target.closest('[data-copy]');
-  if(c){copy(rows(c.dataset.copy).map(function(x){return x.a}).join('\n'))}
+  if(c){copy((c.dataset.copy==='herkunft'?hRows():rows(c.dataset.copy)).map(function(x){return x.a}).join('\n'))}
 });
 function copy(txt){
   var done=function(){toast('Art.-Nr. kopiert')};
@@ -461,7 +481,7 @@ $('btnCsv').onclick=function(){
   var out=[['Status','Art.-Nr.','Typ','Titel','Betroffene Bilder (Nr.)','Notiz','Anzahl Bilder','Produkt-URL','Hauptbild-URL'].map(csvCell).join(';')];
   STAT.map(function(s){return s.id}).concat('open').forEach(function(v){rows(v).forEach(function(x){var m=marks[x.id]||{};
     out.push([v==='open'?'offen':SI[v].label,x.a,KN[x.k],x.t,(m.f||[]).map(function(i){return i+1}).join(', '),m.n||'',x.g.length,url(x.u),url(x.g[0])].map(csvCell).join(';'))})});
-  dl('bilder-pruefer-stossstangen.csv','﻿'+out.join('\r\n'),'text/csv;charset=utf-8');
+  dl('picpilot-'+CAT.id+'.csv','﻿'+out.join('\r\n'),'text/csv;charset=utf-8');
 };
 $('btnSave').onclick=function(){dl('bilder-pruefer-fortschritt.json',JSON.stringify({marks:marks}),'application/json')};
 $('btnLoad').onclick=function(){$('file').click()};
