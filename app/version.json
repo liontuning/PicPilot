@@ -1,7 +1,7 @@
 {
- "version": "1.2.1",
+ "version": "1.3.0",
  "date": "2026-12-08",
- "notes": "Übersicht: festes Layout ohne Verrutschen, Bewertung per erneutem Klick entfernen",
+ "notes": "Knopf „↻ Updates“: Update ohne Neustart laden",
  "files": [
   "index.html",
   "boot.js",

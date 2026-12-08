@@ -21,31 +21,50 @@ function cmp(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.'
 function appDir(){return cmp(ver(CACHE()),ver(BUNDLED))>0?CACHE():BUNDLED}
 
 async function fetchText(u){const r=await net.fetch(u+'?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error(r.status+' '+u);return Buffer.from(await r.arrayBuffer())}
-async function checkUpdate(win){
-  try{
-    const remote=JSON.parse((await fetchText(RAW+'version.json')).toString('utf8'));
-    if(cmp(remote.version,ver(appDir()))<=0)return;
-    const tmp=CACHE()+'-neu';fs.rmSync(tmp,{recursive:true,force:true});
-    for(const f of remote.files.concat('version.json')){
-      const buf=await fetchText(RAW+f);const p=path.join(tmp,f);
-      fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,buf);
-    }
-    fs.rmSync(CACHE(),{recursive:true,force:true});fs.renameSync(tmp,CACHE());
-    if(win&&!win.isDestroyed())win.webContents.send('lt:update',{version:remote.version,notes:remote.notes||''});
-  }catch(e){console.log('Update-Prüfung:',e.message)}
+let loadedVer='0', busy=null;
+/* Prüft GitHub auf eine neuere Oberfläche und lädt sie in den Cache.
+   Ergebnis: {status:'neu'|'aktuell'|'fehler', version, notes} */
+function checkUpdate(win){
+  if(busy)return busy;
+  busy=(async()=>{
+    try{
+      const remote=JSON.parse((await fetchText(RAW+'version.json')).toString('utf8'));
+      if(cmp(remote.version,ver(appDir()))>0){
+        const tmp=CACHE()+'-neu';fs.rmSync(tmp,{recursive:true,force:true});
+        for(const f of remote.files.concat('version.json')){
+          const buf=await fetchText(RAW+f);const p=path.join(tmp,f);
+          fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,buf);
+        }
+        fs.rmSync(CACHE(),{recursive:true,force:true});fs.renameSync(tmp,CACHE());
+      }
+      const now=ver(appDir());
+      if(cmp(now,loadedVer)>0){
+        const info={status:'neu',version:now,notes:remote.notes||''};
+        if(win&&!win.isDestroyed())win.webContents.send('lt:update',info);
+        return info;
+      }
+      return {status:'aktuell',version:loadedVer};
+    }catch(e){console.log('Update-Prüfung:',e.message);return {status:'fehler',version:loadedVer,msg:e.message}}
+    finally{busy=null}
+  })();
+  return busy;
 }
+function loadUi(){loadedVer=ver(appDir());win.loadFile(path.join(appDir(),'index.html'))}
 
 let win;
 function create(){
   win=new BrowserWindow({width:1500,height:950,title:'PicPilot',backgroundColor:'#f3f3f1',
     webPreferences:{preload:path.join(__dirname,'preload.js'),webviewTag:true,contextIsolation:true,sandbox:false}});
   win.setMenuBarVisibility(false);
-  win.loadFile(path.join(appDir(),'index.html'));
+  loadUi();
   win.webContents.setWindowOpenHandler(({url})=>{if(/^https?:/.test(url))shell.openExternal(url);return {action:'deny'}});
   win.webContents.on('will-attach-webview',(e,wp,params)=>{delete wp.preload;wp.nodeIntegration=false;wp.contextIsolation=true;
     if(!/^https:\/\/([a-z0-9-]+\.)*carpartstuning\.(de|com)\//.test(params.src||'https://carpartstuning.de/'))e.preventDefault()});
-  win.webContents.once('did-finish-load',()=>checkUpdate(win));
-  setInterval(()=>checkUpdate(win),30*60*1000);
+  /* Update-Prüfung: beim Start, alle 15 Min. und beim Zurückkehren ins Fenster (höchstens alle 5 Min.) */
+  let lastCheck=0;const tick=()=>{lastCheck=Date.now();checkUpdate(win)};
+  win.webContents.once('did-finish-load',tick);
+  setInterval(tick,15*60*1000);
+  win.on('focus',()=>{if(Date.now()-lastCheck>5*60*1000)tick()});
 }
 app.on('web-contents-created',(_,wc)=>{if(wc.getType()==='webview')wc.setWindowOpenHandler(({url})=>{wc.loadURL(url);return {action:'deny'}})});
 
@@ -56,6 +75,8 @@ ipcMain.handle('lt:readAppFile',(_,rel)=>{
 });
 ipcMain.handle('lt:info',()=>({version:ver(appDir()),shell:app.getVersion(),folder:cfg().kittDir||null}));
 ipcMain.handle('lt:restart',()=>{app.relaunch();app.exit(0)});
+ipcMain.handle('lt:checkUpdate',()=>checkUpdate(win));
+ipcMain.handle('lt:reload',()=>{loadUi()});
 ipcMain.handle('lt:openExternal',(_,u)=>{if(/^https?:\/\//.test(u))shell.openExternal(u)});
 ipcMain.handle('lt:chooseFolder',async()=>chooseFolder());
 ipcMain.handle('lt:openPath',async(_,p)=>{

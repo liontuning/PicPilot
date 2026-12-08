@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.0 – 2026-12-08 (Oberflächen-Update)
+- Neuer Knopf „↻ Updates“ oben: sucht sofort nach Updates und lädt sie direkt – ohne PicPilot neu zu starten (ab Installer 1.0.1; mit 1.0.0 startet die App dafür kurz neu).
+- Hinweis „Update bereit – jetzt laden“ lädt die neue Version direkt im Fenster.
+
+
 ## 1.2.1 – 2026-12-08 (Oberflächen-Update)
 - Übersicht mit festem Layout: feste Spaltenbreiten, feste Vorschau-Breite, Filterleiste in zwei festen Zeilen – nichts verrutscht mehr beim Klicken oder Filtern.
 - Erneuter Klick auf die gewählte Bewertung entfernt sie wieder (Produkt ist dann wieder „offen“) – in der Vorschau und beim Prüfen.
@@ -16,6 +21,8 @@
 
 ## Installer 1.0.1 – 2026-12-08
 - Mac: App wird ad-hoc signiert, damit macOS sie nicht mehr als „beschädigt“ meldet.
+- Updates ohne Neustart: automatische Prüfung beim Start, alle 15 Minuten und beim Zurückkehren ins Fenster; neue Version wird direkt im Fenster geladen.
+- „Ordner öffnen“ für KITT-Bilder.
 
 ## 1.1.0 – 2026-12-08 (Oberflächen-Update)
 - Bildherkunft wird dokumentiert: „Bilder laden (D)“ merkt sich Datum, Anzahl und KITT-Quelle; Bewertungen „KI einzeln/komplett“ bekommen ein Datum.
