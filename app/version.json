@@ -1,7 +1,7 @@
 {
- "version": "1.3.1",
+ "version": "1.3.2",
  "date": "2026-12-08",
- "notes": "„Bilder laden“ nur auf KITT-Produktseiten aktiv",
+ "notes": "Größeres Update-Symbol",
  "files": [
   "index.html",
   "boot.js",

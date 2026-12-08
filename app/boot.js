@@ -24,8 +24,8 @@
   });
   api.info().then(function(i){btn.title='Nach Updates suchen · installiert: Oberfläche '+i.version+', App '+i.shell});
   btn.onclick=function(){
-    btn.disabled=true;btn.textContent='Suche …';
-    var done=function(){btn.disabled=false;btn.textContent='↻ Updates'};
+    var lbl=btn.querySelector('span');btn.disabled=true;btn.classList.add('busy');lbl.textContent='Suche …';
+    var done=function(){btn.disabled=false;btn.classList.remove('busy');lbl.textContent='Updates'};
     if(api.checkUpdate){
       api.checkUpdate().then(function(r){done();
         if(r.status==='neu'){msg('Update '+r.version+' wird geladen …');setTimeout(reloadUi,600)}

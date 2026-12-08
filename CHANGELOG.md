@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.3.2 – 2026-12-08 (Oberflächen-Update)
+- Update-Knopf mit größerem, sauber ausgerichtetem Kreispfeil; dreht sich während der Suche.
+
 ## 1.3.1 – 2026-12-08 (Oberflächen-Update)
 - „Bilder laden (D)“ ist ausgegraut, solange bei KITT keine Produktseite offen ist; Hinweis „① Produkt anklicken ② Bilder laden“.
 - Doppeltes Auslösen während eines laufenden Downloads verhindert; Fehler werden abgefangen statt die App zu blockieren.
