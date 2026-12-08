@@ -108,10 +108,12 @@ const EXTRACT=`(async()=>{
     out.push(c.toDataURL('image/jpeg',0.95).split(',')[1])}
   return {imgs:out,title:document.title,url:location.href};
 })()`;
-ipcMain.handle('lt:kittDownload',async(_,{art,wcId})=>{
+ipcMain.handle('lt:kittDownload',async(_,o)=>{try{return await kittDownload(o)}catch(e){console.log('KITT-Download:',e);return {ok:false,msg:'Fehler beim Laden: '+e.message}}});
+async function kittDownload({art,wcId}){
   art=String(art||'').trim().replace(/[^\w.-]/g,'');
   if(!art)return {ok:false,msg:'Keine Artikelnummer.'};
   const wc=webContents.fromId(wcId);if(!wc)return {ok:false,msg:'KITT-Fenster nicht gefunden.'};
+  if(!/\/\d+pd\/?(\?|#|$)/.test(new URL(wc.getURL()||'about:blank').pathname+'?'))return {ok:false,msg:'Erst bei KITT ein Produkt öffnen – auf der Suchergebnisseite gibt es nichts zu laden.'};
   let dir=cfg().kittDir;
   if(!dir||!fs.existsSync(dir)){dir=await chooseFolder();if(!dir)return {ok:false,msg:'Kein Ordner gewählt – nichts gespeichert.'}}
   const r=await wc.executeJavaScript(EXTRACT,true);
@@ -127,7 +129,7 @@ ipcMain.handle('lt:kittDownload',async(_,{art,wcId})=>{
   r.imgs.forEach((b64,i)=>fs.writeFileSync(path.join(target,art+(i?'-'+i:'')+'.jpg'),Buffer.from(b64,'base64')));
   fs.writeFileSync(path.join(target,'quelle.txt'),r.title+'\n'+r.url+'\n'+new Date().toISOString()+'\n');
   return {ok:true,count:r.imgs.length,dir:target};
-});
+}
 
 app.whenReady().then(create);
 app.on('window-all-closed',()=>app.quit());

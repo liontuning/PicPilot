@@ -71,6 +71,8 @@ body.dragging webview{pointer-events:none}
 #kpanel webview{flex:1;border:0;background:#fff;width:100%}
 #kn{padding:5px 8px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
 #kn.ok{color:#1f7a3f;font-weight:700}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.pri:disabled:hover{border-color:var(--black)}
 footer{padding:8px 16px;background:var(--panel);border-top:1px solid var(--line);flex:none}
 #actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #actions button{font-size:14px;font-weight:700;padding:9px 12px;text-align:left;display:flex;align-items:center;gap:9px;line-height:1.25;white-space:normal}
@@ -432,16 +434,25 @@ function kHide(){$('kpanel').classList.remove('on');$('kdrag').classList.remove(
 function kitt(){if($('kpanel').classList.contains('on'))kHide();else kOpen()}
 function kStatus(){var x=list[cur],m=x?mk(x):{},e=$('kn');
   if(m.kitt){e.className='ok';e.textContent='✓ Schon geladen am '+fmtD(m.kittAt)+': '+m.kitt+' Bilder'+(m.kittDir?' in '+m.kittDir:'')+'. Nochmal D ersetzt sie.'}
-  else{e.className='';e.textContent='Produkt bei KITT anklicken, dann „Bilder laden“ (D) – speichert als '+(x?x.a:'ART')+'.jpg, '+(x?x.a:'ART')+'-1.jpg …'}}
+  else{e.className='';e.textContent=kIsProd?'Produktseite offen – „Bilder laden“ (D) speichert als '+(x?x.a:'ART')+'.jpg, '+(x?x.a:'ART')+'-1.jpg …':'① Passendes Produkt bei KITT anklicken  ② dann „Bilder laden“ (D)'}}
+var kIsProd=false,kBusy=false;
+function kCheckPage(){var u='';try{u=$('kframe').getURL()}catch(_){}
+  kIsProd=/^https:\/\/([a-z0-9-]+\.)*carpartstuning\.(de|com)\/.*\/\d+pd\/?([?#].*)?$/i.test(u);
+  var b=$('kDl');b.disabled=!kIsProd||kBusy;b.title=kIsProd?'Alle Bilder dieses KITT-Produkts speichern (D)':'Erst bei KITT ein Produkt anklicken – auf der Suchergebnisseite gibt es nichts zu laden';
+  if(!kBusy)kStatus()}
+['did-navigate','did-navigate-in-page','dom-ready'].forEach(function(ev){$('kframe').addEventListener(ev,kCheckPage)});
 function kDownload(){
-  var x=list[cur];if(!x)return;
+  var x=list[cur];if(!x||kBusy)return;
   if(!window.lt){toast('Nur in der PicPilot-App verfügbar');return}
   if(!$('kpanel').classList.contains('on')){toast('Erst mit K die KITT-Suche öffnen und das Produkt anklicken');return}
-  var wv=$('kframe');$('kn').className='';$('kn').textContent='Lade Bilder für '+x.a+' …';
-  lt.kittDownload({art:x.a,wcId:wv.getWebContentsId()}).then(function(r){
+  kCheckPage();if(!kIsProd){toast('Erst bei KITT ein Produkt anklicken – dann Bilder laden');return}
+  var wv=$('kframe'),wcId;try{wcId=wv.getWebContentsId()}catch(_){toast('KITT-Seite lädt noch – kurz warten');return}
+  kBusy=true;kCheckPage();$('kn').className='';$('kn').textContent='Lade Bilder für '+x.a+' …';
+  var fin=function(){kBusy=false;kCheckPage()};
+  lt.kittDownload({art:x.a,wcId:wcId}).then(function(r){fin();
     if(r.ok){var m=mk(x);m.kitt=r.count;m.kittAt=new Date().toISOString();m.kittDir=r.dir;try{m.kittSrc=wv.getURL()}catch(_){}setM(x,m);save();show();toast(r.count+' KITT-Bilder für '+x.a+' gespeichert')}
     else{$('kn').textContent=r.msg;toast(r.msg)}
-  },function(e){$('kn').textContent='Fehler: '+e.message});
+  },function(e){fin();$('kn').textContent='Fehler: '+e.message});
 }
 $('btnKitt').onclick=kitt;$('kClose').onclick=kHide;$('kGo').onclick=kSearch;$('kDl').onclick=kDownload;
 $('kq').addEventListener('keydown',function(e){if(e.key==='Enter'){kSearch();e.preventDefault()}});

@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.3.1 – 2026-12-08 (Oberflächen-Update)
+- „Bilder laden (D)“ ist ausgegraut, solange bei KITT keine Produktseite offen ist; Hinweis „① Produkt anklicken ② Bilder laden“.
+- Doppeltes Auslösen während eines laufenden Downloads verhindert; Fehler werden abgefangen statt die App zu blockieren.
+
+
 ## 1.3.0 – 2026-12-08 (Oberflächen-Update)
 - Neuer Knopf „↻ Updates“ oben: sucht sofort nach Updates und lädt sie direkt – ohne PicPilot neu zu starten (ab Installer 1.0.1; mit 1.0.0 startet die App dafür kurz neu).
 - Hinweis „Update bereit – jetzt laden“ lädt die neue Version direkt im Fenster.
@@ -23,6 +28,7 @@
 - Mac: App wird ad-hoc signiert, damit macOS sie nicht mehr als „beschädigt“ meldet.
 - Updates ohne Neustart: automatische Prüfung beim Start, alle 15 Minuten und beim Zurückkehren ins Fenster; neue Version wird direkt im Fenster geladen.
 - „Ordner öffnen“ für KITT-Bilder.
+- KITT-Download prüft zuerst, ob eine Produktseite offen ist (fragt sonst nicht nach dem Ordner), und fängt Fehler ab.
 
 ## 1.1.0 – 2026-12-08 (Oberflächen-Update)
 - Bildherkunft wird dokumentiert: „Bilder laden (D)“ merkt sich Datum, Anzahl und KITT-Quelle; Bewertungen „KI einzeln/komplett“ bekommen ein Datum.
