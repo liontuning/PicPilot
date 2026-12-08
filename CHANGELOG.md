@@ -1,5 +1,8 @@
 # Änderungen
 
+## Installer 1.0.1 – 2026-12-08
+- Mac: App wird ad-hoc signiert, damit macOS sie nicht mehr als „beschädigt“ meldet.
+
 ## 1.1.0 – 2026-12-08 (Oberflächen-Update)
 - Bildherkunft wird dokumentiert: „Bilder laden (D)“ merkt sich Datum, Anzahl und KITT-Quelle; Bewertungen „KI einzeln/komplett“ bekommen ein Datum.
 - Ergebnisliste: neuer Bereich „Bildherkunft: KI & KITT“ mit CSV-Export (Art.-Nr., Titel, Herkunft, Details, Datum, KITT-Quelle, Produkt-URL) und „Art.-Nr. kopieren“.
