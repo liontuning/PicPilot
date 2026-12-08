@@ -1,0 +1,11 @@
+{
+ "version": "1.0.0",
+ "date": "2026-12-08",
+ "notes": "Erste App-Version: Prüfer + KITT-Bilder-Download",
+ "files": [
+  "index.html",
+  "boot.js",
+  "categories.json",
+  "data/stossstangen.json"
+ ]
+}
