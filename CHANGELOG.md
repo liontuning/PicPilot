@@ -1,5 +1,11 @@
 # Änderungen
 
+## 1.4.0 – 2026-12-08 (Oberflächen-Update)
+- KITT-Suche sucht in der passenden KITT-Kategorie (Front-, Heckstoßstange, Komplett-Kits) statt nur nach dem Auto. Kategorie im KITT-Bereich umstellbar (auch Diffusor, Frontspoiler, Alle).
+- Suchbegriff = Modell/Baureihe aus dem Titel (ohne Marke und Füllwörter), weil die KITT-Suche lange Titel nicht versteht.
+- 0 Treffer → sucht automatisch mit weniger Wörtern, dann in allen Kategorien, und sagt das an.
+- Alle Ergebnisse statt nur lagernde.
+
 ## 1.3.2 – 2026-12-08 (Oberflächen-Update)
 - Update-Knopf mit größerem, sauber ausgerichtetem Kreispfeil; dreht sich während der Suche.
 

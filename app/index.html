@@ -70,6 +70,7 @@ body.dragging webview{pointer-events:none}
 #kpanel.on{display:flex}
 #kpanel .kh{display:flex;gap:6px;align-items:center;padding:6px 8px;border-bottom:1px solid var(--line)}
 #kpanel .kh input{flex:1;min-width:80px;font-size:13px;padding:4px 8px}
+#kcat{font-size:13px;padding:4px 6px;flex:none}
 #kpanel .kh button{font-size:12px;padding:4px 9px}
 #kpanel webview{flex:1;border:0;background:#fff;width:100%}
 #kn{padding:5px 8px;font-size:12px;color:var(--mute);border-top:1px solid var(--line)}
@@ -224,7 +225,8 @@ tbody tr.sel{background:#fff7b0;box-shadow:inset 3px 0 0 var(--black)}
     <div id="kpanel">
       <div class="kh">
         <button id="kBack" title="Zurück">‹</button>
-        <input id="kq" type="text" autocomplete="off" title="Suchbegriff – kannst du kürzen; Enter sucht">
+        <select id="kcat" title="KITT-Kategorie, in der gesucht wird"><option value="4">Front</option><option value="5">Heck</option><option value="7">Komplett-Kits</option><option value="9">Diffusor</option><option value="8">Frontspoiler</option><option value="">Alle</option></select>
+        <input id="kq" type="text" autocomplete="off" title="Fahrzeug/Modell – kannst du ändern; Enter sucht">
         <button id="kGo">Suchen</button>
         <button id="kDl" class="pri" title="Alle Bilder des geöffneten KITT-Produkts speichern (D)">Bilder laden (D)</button>
         <button id="kClose" title="KITT schließen (K)">✕</button>
@@ -388,7 +390,8 @@ function show(){
   if(v!=='open')$('actions').querySelector('[data-s="'+v+'"]').classList.add('cur');
   $('note').value=m.n||'';
   var nq=query(x.t);if(nq!==$('kq').dataset.auto){$('kq').value=nq;$('kq').dataset.auto=nq}
-  if($('kpanel').classList.contains('on')&&$('kq').value!==lastQ)kSearch();
+  var nc=KCAT[x.k]||'';if(nc!==$('kcat').dataset.auto){$('kcat').value=nc;$('kcat').dataset.auto=nc}
+  if($('kpanel').classList.contains('on')&&$('kq').value+'|'+$('kcat').value!==lastQ)kSearch();
   kStatus();
   var cols=layout(x.g.length),rows=Math.ceil(x.g.length/cols);
   stage.style.gridTemplateColumns='repeat('+cols+',1fr)';stage.style.gridTemplateRows='repeat('+rows+',1fr)';
@@ -428,16 +431,35 @@ $('zoom').onclick=function(){$('zoom').style.display='none'};
 $('note').onchange=function(){var x=list[cur];if(!x)return;var m=mk(x),n=this.value.trim();if(n)m.n=n;else delete m.n;setM(x,m);save()};
 
 /* ---------- KITT ---------- */
-var STOP=/^(für|fur|mit|ohne|auch|und|abe|optik|look|paket|frontstoßstange|heckstoßstange|stoßstange|frontschürze|heckschürze|front|heck|pdc|sra)$/i;
-function query(t){return String(t||'').replace(/[(),+\/]/g,' ').split(/\s+/).filter(function(v){return v&&!STOP.test(v)}).slice(0,5).join(' ')}
-function kUrl(){var q=encodeURIComponent($('kq').value.trim());return kittUrl.indexOf('{q}')>=0?kittUrl.split('{q}').join(q):kittUrl+q}
-function kSearch(){lastQ=$('kq').value;$('kframe').src=kUrl()}
+/* KITT-Suche: KITTs Suche kommt mit ganzen Titeln nicht klar (findet dann Auspuff, Navis …).
+   Darum: Fahrzeug/Modell als Suchbegriff + passende KITT-Kategorie (Front/Heck/Kits) als Filter. */
+var STOP=/^(für|fur|mit|ohne|auch|und|abe|optik|look|paket|frontstoßstange|heckstoßstange|stoßstange|stoßstangen|frontschürze|heckschürze|front|heck|pdc|sra|set|body|kit|bodykit|grill|schwarz|glänzend|matt|sport|sportgrill|design|bmw|audi|vw|volkswagen|mercedes|mercedes-benz|benz|opel|ford|seat|skoda|porsche|mini|limo|limousine|touring|coupe|cabrio|variant|avant|sportback|kombi|lci|vfl|facelift|passend|chrom|rieger|hatchback|line|gti|rs|m|s|amg)$/i;
+function query(t){return String(t||'').replace(/[(),+\/]/g,' ').split(/\s+/).filter(function(v){return v&&!STOP.test(v)}).slice(0,4).join(' ')}
+var KCAT={front:'4',heck:'5',set:'7'};
+var KDEF='https://carpartstuning.de/index.php?page=search&max_per_page=32&show_on_stock=0&keyword={q}';
+var KOLD='https://carpartstuning.de/index.php?page=search&max_per_page=32&keyword={q}';
+function kUrl(){var q=encodeURIComponent($('kq').value.trim());var base=(kittUrl===KOLD?KDEF:kittUrl);
+  var u=base.indexOf('{q}')>=0?base.split('{q}').join(q):base+q;
+  var c=$('kcat').value;if(c&&/carpartstuning\.(de|com)\/index\.php\?page=search/.test(u))u+='&category%5B%5D=3&category%5B%5D='+c;
+  return u}
+var kPlan=[],kNote='';
+function kSearch(){var q=$('kq').value.trim(),c=$('kcat').value,t=q.split(/\s+/).filter(Boolean);
+  // Ausweichplan, falls KITT 0 Treffer liefert: erst weniger Wörter, dann ohne Kategorie
+  kPlan=[];for(var i=t.length-1;i>=1;i--)kPlan.push({q:t.slice(0,i).join(' '),c:c});if(c)kPlan.push({q:q,c:''});
+  kNote='';kGo()}
+function kGo(){lastQ=$('kq').value+'|'+$('kcat').value;$('kframe').src=kUrl()}
+function kZero(){var wv=$('kframe'),u='';try{u=wv.getURL()}catch(_){return}
+  if(!kPlan.length||!/page=search/.test(u))return;
+  wv.executeJavaScript('/:\\s*0 Ergebnisse|Keine Produkte gefunden/.test(document.body.innerText)').then(function(z){
+    if(!z){kPlan=[];return}if(!kPlan.length)return;var from=$('kq').value+($('kcat').value?' ('+$('kcat').selectedOptions[0].text+')':'');var n=kPlan.shift();
+    $('kq').value=n.q;$('kcat').value=n.c;kNote='Nichts gefunden für „'+from+'“ – suche jetzt „'+n.q+'“'+(n.c?'':' in allen Kategorien');kGo()},function(){})}
+$('kframe').addEventListener('did-finish-load',kZero);
 function kOpen(){kSearch();$('kpanel').classList.add('on');$('kdrag').classList.add('on');show()}
 function kHide(){$('kpanel').classList.remove('on');$('kdrag').classList.remove('on');show()}
 function kitt(){if($('kpanel').classList.contains('on'))kHide();else kOpen()}
 function kStatus(){var x=list[cur],m=x?mk(x):{},e=$('kn');
   if(m.kitt){e.className='ok';e.textContent='✓ Schon geladen am '+fmtD(m.kittAt)+': '+m.kitt+' Bilder'+(m.kittDir?' in '+m.kittDir:'')+'. Nochmal D ersetzt sie.'}
-  else{e.className='';e.textContent=kIsProd?'Produktseite offen – „Bilder laden“ (D) speichert als '+(x?x.a:'ART')+'.jpg, '+(x?x.a:'ART')+'-1.jpg …':'① Passendes Produkt bei KITT anklicken  ② dann „Bilder laden“ (D)'}}
+  else{e.className='';e.textContent=kIsProd?'Produktseite offen – „Bilder laden“ (D) speichert als '+(x?x.a:'ART')+'.jpg, '+(x?x.a:'ART')+'-1.jpg …':(kNote?kNote+'. ':'')+'① Passendes Produkt bei KITT anklicken  ② dann „Bilder laden“ (D)'}}
 var kIsProd=false,kBusy=false;
 function kCheckPage(){var u='';try{u=$('kframe').getURL()}catch(_){}
   kIsProd=/^https:\/\/([a-z0-9-]+\.)*carpartstuning\.(de|com)\/.*\/\d+pd\/?([?#].*)?$/i.test(u);
@@ -458,6 +480,7 @@ function kDownload(){
   },function(e){fin();$('kn').textContent='Fehler: '+e.message});
 }
 $('btnKitt').onclick=kitt;$('kClose').onclick=kHide;$('kGo').onclick=kSearch;$('kDl').onclick=kDownload;
+$('kcat').onchange=kSearch;
 $('kq').addEventListener('keydown',function(e){if(e.key==='Enter'){kSearch();e.preventDefault()}});
 $('kBack').onclick=function(){var wv=$('kframe');try{if(wv.canGoBack())wv.goBack()}catch(_){}};
 (function(){var d=$('kdrag'),drag=false;

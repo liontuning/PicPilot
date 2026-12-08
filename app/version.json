@@ -1,7 +1,7 @@
 {
- "version": "1.3.2",
+ "version": "1.4.0",
  "date": "2026-12-08",
- "notes": "Größeres Update-Symbol",
+ "notes": "KITT-Suche findet jetzt die passende Teile-Art (Front/Heck/Kit)",
  "files": [
   "index.html",
   "boot.js",
