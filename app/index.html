@@ -436,9 +436,10 @@ $('note').onchange=function(){var x=list[cur];if(!x)return;var m=mk(x),n=this.va
 var STOP=/^(für|fur|mit|ohne|auch|und|abe|optik|look|paket|frontstoßstange|heckstoßstange|stoßstange|stoßstangen|frontschürze|heckschürze|front|heck|pdc|sra|set|body|kit|bodykit|grill|schwarz|glänzend|matt|sport|sportgrill|design|bmw|audi|vw|volkswagen|mercedes|mercedes-benz|benz|opel|ford|seat|skoda|porsche|mini|limo|limousine|touring|coupe|cabrio|variant|avant|sportback|kombi|lci|vfl|facelift|passend|chrom|rieger|hatchback|line|gti|rs|m|s|amg)$/i;
 function query(t){return String(t||'').replace(/[(),+\/]/g,' ').split(/\s+/).filter(function(v){return v&&!STOP.test(v)}).slice(0,4).join(' ')}
 var KCAT={front:'4',heck:'5',set:'7'};
-var KDEF='https://carpartstuning.de/index.php?page=search&max_per_page=32&show_on_stock=0&keyword={q}';
+var KDEF='https://carpartstuning.de/index.php?page=search&max_per_page=64&show_on_stock=0&keyword={q}';
+var KDEF32='https://carpartstuning.de/index.php?page=search&max_per_page=32&show_on_stock=0&keyword={q}';
 var KOLD='https://carpartstuning.de/index.php?page=search&max_per_page=32&keyword={q}';
-function kUrl(){var q=encodeURIComponent($('kq').value.trim());var base=(kittUrl===KOLD?KDEF:kittUrl);
+function kUrl(){var q=encodeURIComponent($('kq').value.trim());var base=(kittUrl===KOLD||kittUrl===KDEF32?KDEF:kittUrl);
   var u=base.indexOf('{q}')>=0?base.split('{q}').join(q):base+q;
   var c=$('kcat').value;if(c&&/carpartstuning\.(de|com)\/index\.php\?page=search/.test(u))u+='&category%5B%5D=3&category%5B%5D='+c;
   return u}
@@ -449,10 +450,14 @@ function kSearch(){var q=$('kq').value.trim(),c=$('kcat').value,t=q.split(/\s+/)
   kNote='';kGo()}
 function kGo(){lastQ=$('kq').value+'|'+$('kcat').value;$('kframe').src=kUrl()}
 function kZero(){var wv=$('kframe'),u='';try{u=wv.getURL()}catch(_){return}
-  if(!kPlan.length||!/page=search/.test(u))return;
+  if(!/page=search/.test(u))return;if(!kPlan.length){kRank();return}
   wv.executeJavaScript('/:\\s*0 Ergebnisse|Keine Produkte gefunden/.test(document.body.innerText)').then(function(z){
-    if(!z){kPlan=[];return}if(!kPlan.length)return;var from=$('kq').value+($('kcat').value?' ('+$('kcat').selectedOptions[0].text+')':'');var n=kPlan.shift();
+    if(!z){kPlan=[];kRank();return}if(!kPlan.length)return;var from=$('kq').value+($('kcat').value?' ('+$('kcat').selectedOptions[0].text+')':'');var n=kPlan.shift();
     $('kq').value=n.q;$('kcat').value=n.c;kNote='Nichts gefunden für „'+from+'“ – suche jetzt „'+n.q+'“'+(n.c?'':' in allen Kategorien');kGo()},function(){})}
+// Treffer bei KITT nach Ähnlichkeit zum eigenen Titel sortieren, beste markieren, schwache abblenden
+var KRANK="(function(T){\n  var SYN={limo:'limousine',sedan:'limousine',saloon:'limousine',kombi:'touring',estate:'touring',variant:'touring',avant:'touring',coup\u00e9:'coupe',cabriolet:'cabrio',convertible:'cabrio',frontsch\u00fcrze:'frontsto\u00dfstange',frontstossstange:'frontsto\u00dfstange',sportfrontsto\u00dfstange:'frontsto\u00dfstange',hecksch\u00fcrze:'hecksto\u00dfstange',nebelscheinwerfer:'nbl',nebellichter:'nbl','m-paket':'mpaket','m-pack':'mpaket','m-technik':'mtech','m-tech':'mtech','m-sport':'mtech',mopf:'lci',facelift:'lci',vfl:'prefl'};\n  var STOPW={f\u00fcr:1,fur:1,geeignet:1,mit:1,und:1,der:1,die:1,das:1,look:1,optik:1,design:1,set:1,bmw:1,audi:1,vw:1,mercedes:1,'3er':1,serie:1,'3':1};\n  function toks(s){return String(s||'').toLowerCase().replace(/[(),+\\/\"\u201e\u201c]/g,' ').split(/\\s+/).map(function(w){w=w.replace(/[.:;!]+$/,'');return SYN[w]||w}).filter(function(w){return w&&!STOPW[w]&&!/^\\d{2}-\\d{2,4}$|^\\d{4}-\\d{4}$/.test(w)})}\n  var mine={};toks(T).forEach(function(w){mine[w]=1});var nm=Object.keys(mine).length||1;\n  var row=null,cards=[].slice.call(document.querySelectorAll('div.product'));if(!cards.length)return 0;row=cards[0].parentElement;\n  cards.forEach(function(c){var a=c.querySelector('a[href$=\"pd\"],a[href$=\"pd/\"]');var t=a?a.innerText.split('\\n')[0]:c.innerText;var hit=0,seen={};toks(t).forEach(function(w){if(mine[w]&&!seen[w]){seen[w]=1;hit++}});c.__s=hit/nm});\n  var best=Math.max.apply(null,cards.map(function(c){return c.__s}))||1;\n  cards.sort(function(a,b){return b.__s-a.__s});\n  cards.forEach(function(c,i){row.appendChild(c);var old=c.querySelector('.pp-badge');if(old)old.remove();\n    var r=c.__s/best;c.style.opacity=r<0.6?'.45':'';\n    if(i<3&&c.__s>0){var b=document.createElement('div');b.className='pp-badge';b.textContent='\u2605 passt am besten'+(i?'':' (Nr. 1)');b.style.cssText='position:absolute;z-index:5;left:8px;top:8px;background:#FCEA10;color:#000;font:700 12px Arial;padding:3px 7px;border-radius:2px;pointer-events:none';c.style.position='relative';c.insertBefore(b,c.firstChild)}});\n  var h=[].slice.call(document.querySelectorAll('h1,h2,div')).find(function(e){return /^Produkte suchen: \\d+ Ergebnisse$/.test((e.innerText||'').trim())});\n  if(h&&!h.querySelector('.pp-note')){var n=document.createElement('div');n.className='pp-note';n.textContent='PicPilot: sortiert nach \u00c4hnlichkeit zu deinem Titel. Blasse Treffer passen wenig.';n.style.cssText='font:600 13px Arial;color:#000;background:#fff7b0;border:1px solid #e6d200;padding:5px 8px;margin-top:6px';h.appendChild(n)}\n  window.scrollTo(0,0);return cards.length;\n})";
+function kRank(){var x=list[cur],wv=$('kframe'),u='';if(!x)return;try{u=wv.getURL()}catch(_){return}
+  if(!/page=search/.test(u))return;wv.executeJavaScript(KRANK+'('+JSON.stringify(x.t)+')').catch(function(){})}
 $('kframe').addEventListener('did-finish-load',kZero);
 function kOpen(){kSearch();$('kpanel').classList.add('on');$('kdrag').classList.add('on');show()}
 function kHide(){$('kpanel').classList.remove('on');$('kdrag').classList.remove('on');show()}

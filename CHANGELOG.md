@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.5.0 – 2026-12-09 (Oberflächen-Update)
+- KITT-Treffer werden nach Ähnlichkeit zum eigenen Produkttitel sortiert (Karosserie, ABE, NBL, M-Look …). Die 3 besten bekommen „★ passt am besten“, schwache Treffer werden blass.
+- Bis zu 64 Treffer auf einer Seite statt 32.
+
 ## 1.4.1 – 2026-12-08 (Oberflächen-Update)
 - Kreispfeil am Update-Knopf auf Texthöhe verkleinert, dünnere Linie.
 
