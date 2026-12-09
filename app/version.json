@@ -1,7 +1,7 @@
 {
- "version": "1.5.0",
+ "version": "1.5.1",
  "date": "2026-12-08",
- "notes": "KITT-Treffer nach Ähnlichkeit zum Titel sortiert",
+ "notes": "Update-Symbol kleiner",
  "files": [
   "index.html",
   "boot.js",
