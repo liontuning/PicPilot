@@ -1,7 +1,7 @@
 # Änderungen
 
-## 1.5.1 – 2026-12-09 (Oberflächen-Update)
-- Kreispfeil am Update-Knopf nochmals kleiner (12 px).
+## 1.5.2 – 2026-12-09 (Oberflächen-Update)
+- Kreispfeil am Update-Knopf war wegen einer Logo-Regel immer 30 px groß – jetzt fest 14 px.
 
 ## 1.5.0 – 2026-12-09 (Oberflächen-Update)
 - KITT-Treffer werden nach Ähnlichkeit zum eigenen Produkttitel sortiert (Karosserie, ABE, NBL, M-Look …). Die 3 besten bekommen „★ passt am besten“, schwache Treffer werden blass.
